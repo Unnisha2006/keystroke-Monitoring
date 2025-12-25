@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { subHours } from 'date-fns';
 import {
   Card,
@@ -27,24 +27,48 @@ const appColors: { [key: string]: string } = {
 };
 
 const Timeline = () => {
-  const now = new Date();
-  const startTime = subHours(now, 24);
-  const totalDuration = now.getTime() - startTime.getTime();
+  const [timelineData, setTimelineData] = useState<{
+    startTime: Date;
+    totalDuration: number;
+    hours: Date[];
+  } | null>(null);
+
+  useEffect(() => {
+    const now = new Date();
+    const startTime = subHours(now, 24);
+    const totalDuration = now.getTime() - startTime.getTime();
+    const hours = Array.from({ length: 24 }, (_, i) => {
+      const hour = new Date(startTime.getTime());
+      hour.setHours(hour.getHours() + i);
+      return hour;
+    });
+    setTimelineData({ startTime, totalDuration, hours });
+  }, []);
 
   const getPosition = (date: Date) => {
-    return ((date.getTime() - startTime.getTime()) / totalDuration) * 100;
+    if (!timelineData) return 0;
+    return ((date.getTime() - timelineData.startTime.getTime()) / timelineData.totalDuration) * 100;
   };
 
   const getWidth = (session: AppSession) => {
+    if (!timelineData) return 0;
     const duration = session.endTime.getTime() - session.startTime.getTime();
-    return (duration / totalDuration) * 100;
+    return (duration / timelineData.totalDuration) * 100;
   };
 
-  const hours = Array.from({ length: 24 }, (_, i) => {
-    const hour = new Date(startTime.getTime());
-    hour.setHours(hour.getHours() + i);
-    return hour;
-  });
+  if (!timelineData) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Activity Timeline</CardTitle>
+                <CardDescription>Visual representation of application sessions over the last 24 hours.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="relative w-full h-48 rounded-lg bg-muted/30 p-4 animate-pulse"></div>
+            </CardContent>
+        </Card>
+    );
+  }
 
   return (
     <Card>
@@ -58,7 +82,7 @@ const Timeline = () => {
             <div className="relative h-full w-full">
               {/* Hour markers */}
               <div className="flex h-full border-l border-border">
-                {hours.map((hour, index) => (
+                {timelineData.hours.map((hour, index) => (
                   <div
                     key={index}
                     className="flex-1 border-r border-dashed border-border/50 relative pt-4"
