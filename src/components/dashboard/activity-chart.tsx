@@ -7,8 +7,15 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { activityByHour } from '@/lib/mock-data';
+
+const chartConfig = {
+  keystrokes: {
+    label: 'Keystrokes',
+    color: 'hsl(var(--primary))',
+  },
+} satisfies ChartConfig;
 
 const ActivityChart = () => {
   return (
@@ -17,9 +24,9 @@ const ActivityChart = () => {
         <CardTitle className="font-headline">Keystroke Activity</CardTitle>
         <CardDescription>Total keystrokes recorded per hour for the last 24 hours.</CardDescription>
       </CardHeader>
-      <CardContent className="h-[350px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={activityByHour}>
+      <CardContent>
+        <ChartContainer config={chartConfig} className="h-[350px] w-full">
+          <BarChart data={activityByHour} accessibilityLayer>
             <XAxis
               dataKey="name"
               stroke="hsl(var(--muted-foreground))"
@@ -41,11 +48,11 @@ const ActivityChart = () => {
             />
             <Bar
               dataKey="keystrokes"
-              fill="hsl(var(--primary))"
+              fill="var(--color-keystrokes)"
               radius={[4, 4, 0, 0]}
             />
           </BarChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </CardContent>
     </Card>
   );
